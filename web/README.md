@@ -1,4 +1,4 @@
-# Kaamnama Web (apps/web)
+# Kaamnama Web (web)
 
 काम + नामा: a written record of work done. React 18 + Vite + Tailwind 3 + React Router 6 + Zustand + Axios.
 
@@ -6,7 +6,7 @@ Run and test instructions (VS Code, Hinglish): see **GUIDE.md**.
 
 ## Quick start
 ```bash
-npm install
+npm ci
 npm run dev        # http://localhost:5173  (proxies /api to VITE_PROXY_TARGET)
 ```
 

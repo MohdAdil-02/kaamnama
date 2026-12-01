@@ -27,8 +27,9 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHeader title={t('nav.dashboard', 'Dashboard')} subtitle={`${t('dash.welcome', 'Welcome back')}, ${user?.name || ''}`}
+      <div className="dashboard-heading"><PageHeader title={t('nav.dashboard', 'Dashboard')} subtitle={`${t('dash.welcome', 'Welcome back')}, ${user?.name || ''}`}
         action={<Link to="/worker/receipts/new"><Button icon={Plus}>{t('dash.create', 'Create receipt')}</Button></Link>} />
+      </div>
       <DataState result={res}>
         {(raw) => {
           const d = raw.data ?? raw;

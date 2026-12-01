@@ -1,3 +1,5 @@
+import { tierLabel } from '../../utils/tiers';
+
 export default function TrustScoreCard({ score = 0, tier }) {
   const pct = Math.min(100, Math.max(0, score));
   const color = pct >= 75 ? 'bg-success' : pct >= 40 ? 'bg-warning' : 'bg-danger';
@@ -10,7 +12,7 @@ export default function TrustScoreCard({ score = 0, tier }) {
       <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
         <div className={`h-full rounded-full ${color}`} style={{ width: `${pct}%` }} />
       </div>
-      {tier && <p className="mt-3 text-sm font-medium">Tier: {tier}</p>}
+      {tier && <p className="mt-3 text-sm font-medium">Tier: {tierLabel(tier)}</p>}
     </div>
   );
 }

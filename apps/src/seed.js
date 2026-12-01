@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { connectDB, disconnectDB } from "./config/database.js";
+import "./models/RegistrationTicket.js";
 import Category from "./models/Category.js";
 import { DEFAULT_CATEGORIES } from "./constants/categories.js";
 

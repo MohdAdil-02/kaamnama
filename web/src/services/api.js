@@ -19,6 +19,7 @@ const refreshSession = () => {
       .post(`${baseURL}/auth/refresh`, { refreshToken }, { timeout: 20000 })
       .then((res) => {
         const { accessToken, refreshToken: next, user } = res.data.data;
+        if (useAuthStore.getState().refreshToken !== refreshToken) throw new Error('Session changed');
         useAuthStore.getState().setSession({ token: accessToken, refreshToken: next, user });
         return accessToken;
       })
@@ -45,6 +46,9 @@ api.interceptors.response.use(
       try {
         const newToken = await refreshSession();
         original.headers.Authorization = `Bearer ${newToken}`;
+        if (original.url === '/auth/logout') {
+          original.data = { refreshToken: useAuthStore.getState().refreshToken };
+        }
         return api(original);
       } catch {
         useAuthStore.getState().logout();

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import AuthShell from '../../components/auth/AuthShell';
 import PhoneInput from '../../components/auth/PhoneInput';
 import Input from '../../components/common/Input';
@@ -7,6 +7,8 @@ import Button from '../../components/common/Button';
 import { authApi } from '../../services/authApi';
 import { validate, required, isPhone } from '../../utils/validators';
 import { ROLES, FEATURES } from '../../utils/constants';
+import useAuth from '../../hooks/useAuth';
+import { HOME_BY_ROLE } from '../../utils/constants';
 import usePageTitle from '../../hooks/usePageTitle';
 
 const ROLE_OPTIONS = [
@@ -17,7 +19,9 @@ const ROLE_OPTIONS = [
 export default function Register() {
   usePageTitle('Create account');
   const navigate = useNavigate();
-  const [v, setV] = useState({ name: '', phone: '', role: ROLES.WORKER });
+  const { state } = useLocation();
+  const { setSession } = useAuth();
+  const [v, setV] = useState({ name: '', phone: state?.phone || '', role: ROLES.WORKER });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
 
@@ -31,7 +35,14 @@ export default function Register() {
     if (Object.keys(errs).length) return;
     setLoading(true);
     try {
-      // No separate register call: the account is created when the OTP is verified
+      if (state?.registrationToken) {
+        const result = await authApi.completeRegistration({
+          registrationToken: state.registrationToken, name: v.name.trim(), role: v.role,
+        });
+        const { accessToken, refreshToken, user } = result.data;
+        setSession({ token: accessToken, refreshToken, user });
+        return navigate(user.role === ROLES.WORKER ? '/select-category' : HOME_BY_ROLE[user.role], { replace: true });
+      }
       await authApi.sendOtp(v.phone);
       navigate('/verify-otp', { state: { phone: v.phone, name: v.name.trim(), role: v.role } });
     } catch (err) { setErrors({ form: err.message }); } finally { setLoading(false); }
@@ -53,7 +64,7 @@ export default function Register() {
         )}
         <Input label={v.role === ROLES.ORGANIZATION ? 'Organization name' : 'Full name'} value={v.name} error={errors.name} autoComplete="name"
           onChange={(e) => setV({ ...v, name: e.target.value })} />
-        <PhoneInput value={v.phone} onChange={(phone) => setV({ ...v, phone })} error={errors.phone} />
+        {state?.registrationToken ? <p>Verified phone: +91 {v.phone}</p> : <PhoneInput value={v.phone} onChange={(phone) => setV({ ...v, phone })} error={errors.phone} />}
         {errors.form && <p className="text-sm text-danger">{errors.form}</p>}
         <Button type="submit" size="lg" loading={loading} className="w-full">Continue</Button>
       </form>

@@ -1,4 +1,5 @@
 import User from "../models/User.js";
+import RegistrationTicket from "../models/RegistrationTicket.js";
 import Worker from "../models/Worker.js";
 import AppError from "../utils/AppError.js";
 import env from "../config/environment.js";
@@ -63,14 +64,33 @@ const issueTokens = async (user, meta = {}) => {
 export const requestOtp = ({ phone, purpose }) =>
   otpService.sendOtp({ phone, purpose });
 
-export const verifyOtpAndLogin = async ({ phone, otp, name, role, city }, meta) => {
+export const verifyOtpAndLogin = async ({ phone, otp, name, role, city, continueRegistration }, meta) => {
   await otpService.verifyOtp({
     phone,
     code: otp,
     purposes: [OTP_PURPOSE.LOGIN, OTP_PURPOSE.REGISTER],
   });
 
-  let user = await User.findOne({ phone });
+  const user = await User.findOne({ phone });
+  if (!user && continueRegistration && (!name || !role)) {
+    const registrationToken = generateToken();
+    await RegistrationTicket.create({
+      _id: sha256(registrationToken), phone, expiresAt: new Date(Date.now() + 5 * 60_000),
+    });
+    return { registrationToken };
+  }
+  return establishSession(user, { phone, name, role, city }, meta);
+};
+
+export const completeRegistration = async ({ registrationToken, name, role, city }, meta) => {
+  const ticket = await RegistrationTicket.findOneAndDelete({
+    _id: sha256(registrationToken), expiresAt: { $gt: new Date() },
+  });
+  if (!ticket) throw AppError.badRequest("Registration expired. Verify your phone again.");
+  return establishSession(null, { phone: ticket.phone, name, role, city }, meta);
+};
+
+const establishSession = async (user, { phone, name, role, city }, meta) => {
   let isNewUser = false;
 
   if (!user) {

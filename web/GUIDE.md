@@ -3,20 +3,21 @@
 ## 1. Pehle ye install karein (ek baar)
 | Cheez | Version | Link |
 |---|---|---|
-| Node.js | 20 LTS ya usse naya | https://nodejs.org |
+| Node.js | 22.x (22.12+) ya 24.x LTS | https://nodejs.org |
 | VS Code | latest | https://code.visualstudio.com |
 
-Check karne ke liye VS Code terminal me `node -v` chalayein. `v20` ya usse upar aana chahiye.
+Check karne ke liye VS Code terminal me `node -v` chalayein. `v22.12.0` ya usse naya 22.x, ya 24.x LTS use karein.
 
 ## 2. Project kholein
-1. Zip ko extract karein. Andar `apps/web` folder milega.
-2. VS Code: **File > Open Folder** aur `apps/web` chunein. Isi folder ko kholna hai, upar wale folder ko nahi.
+1. Zip ko extract karein. Repository root mein `web` (frontend) aur `apps` (backend) folders hain.
+2. VS Code: **File > Open Folder** aur repository root chunein.
 3. Neeche popup aaye "Install recommended extensions" to **Install** dabayein. Ye ESLint, Prettier aur Tailwind IntelliSense lagata hai.
 
 ## 3. Frontend chalayein
 VS Code me terminal kholein (**Ctrl + `**) aur ye chalayein:
 ```bash
-npm install
+cd web
+npm ci
 npm run dev
 ```
 Browser me kholein: **http://localhost:5173**
@@ -24,13 +25,13 @@ Browser me kholein: **http://localhost:5173**
 Bina backend ke bhi ye pages dikhenge: Home, About, How It Works, Login, Register. Baaki pages "Unable to load" ke saath **Try again** button dikhayenge. Ye normal hai.
 
 ## 4. Apne backend se jodein
-1. Apna backend (`apps/api`) alag terminal me chalayein (jaise `npm run dev`). Maana gaya port **5000** hai.
-2. `.env` file me ye do lines dekhein:
+1. Alag terminal mein repository root se `cd apps` aur `npm ci` chalayein. `.env.example` se `apps/.env` banayein, running MongoDB ka URI aur do alag JWT secrets set karein, phir `npm run dev` chalayein. Default port **5000** hai.
+2. `web/.env` mein ye values set karein:
    ```
-   VITE_API_URL=/api
+   VITE_API_URL=/api/v1
    VITE_PROXY_TARGET=http://localhost:5000
    ```
-   Frontend `/api/...` par call karta hai aur Vite use aapke backend tak bhej deta hai, isliye **CORS ki tension nahi**.
+   Frontend `/api/v1/...` par call karta hai aur Vite use aapke backend tak bhej deta hai, isliye **CORS ki tension nahi**.
 3. `.env` badalne ke baad `Ctrl + C` se rokar `npm run dev` dobara chalayein.
 4. Agar aapka backend port alag hai to `VITE_PROXY_TARGET` badlein. Agar backend ke routes `/api` se shuru nahi hote to `src/services/*.js` me paths dekhein ya `VITE_API_URL` me poora URL likhein aur backend me CORS on karein.
 
@@ -81,7 +82,7 @@ Production ke liye Docker: `docker build -t kaamnama-web .` (nginx ke saath, `ng
 ## 7. Aksar aane wali dikkatein
 | Dikkat | Kya karein |
 |---|---|
-| `npm install` fail | Node version dekhein (`node -v` >= 20). `node_modules` folder hata kar dobara chalayein. |
+| `npm ci` fail | Node version check karein (step 1), phir `npm ci` dobara chalayein. |
 | Page blank hai | **F12 > Console** me error dekhein. Zyada tar import ya API field ka naam hota hai. |
 | "Cannot reach the server" | Backend chal raha hai? `VITE_PROXY_TARGET` ka port sahi hai? `.env` badalne ke baad restart kiya? |
 | API 404 | **F12 > Network** me request ka URL dekhein aur `src/services/*.js` me path apne backend se milayein. |

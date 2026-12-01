@@ -5,7 +5,9 @@ export const authApi = {
 
   // New phone numbers also need { name, role: 'worker' | 'customer' | 'org_admin', city? }.
   // Returns { data: { user, isNewUser, accessToken, refreshToken } }
-  verifyOtp: (phone, otp, extra = {}) => api.post('/auth/otp/verify', { phone, otp, ...extra }),
+  verifyOtp: (phone, otp, extra = {}) => api.post('/auth/otp/verify', { phone, otp, continueRegistration: true, ...extra }),
+
+  completeRegistration: (details) => api.post('/auth/register/complete', details),
 
   me: () => api.get('/auth/me'),
   logout: (refreshToken) => api.post('/auth/logout', { refreshToken }),

@@ -21,9 +21,7 @@ export const sendOtp = asyncHandler(async (req, res) => {
   res.json({ success: true, message: "OTP sent", data: result });
 });
 
-export const verifyOtp = asyncHandler(async (req, res) => {
-  const { user, isNewUser, accessToken, refreshToken } =
-    await authService.verifyOtpAndLogin(req.body, meta(req));
+const sendSession = (res, { user, isNewUser, accessToken, refreshToken }) => {
 
   res.cookie(COOKIE_NAME, refreshToken, cookieOptions);
   res.status(isNewUser ? 201 : 200).json({
@@ -31,6 +29,18 @@ export const verifyOtp = asyncHandler(async (req, res) => {
     message: isNewUser ? "Account created" : "Logged in",
     data: { user, isNewUser, accessToken, refreshToken },
   });
+};
+
+export const verifyOtp = asyncHandler(async (req, res) => {
+  const result = await authService.verifyOtpAndLogin(req.body, meta(req));
+  if (result.registrationToken) {
+    return res.status(202).set("Cache-Control", "no-store").json({ success: true, data: result });
+  }
+  sendSession(res, result);
+});
+
+export const completeRegistration = asyncHandler(async (req, res) => {
+  sendSession(res, await authService.completeRegistration(req.body, meta(req)));
 });
 
 export const refresh = asyncHandler(async (req, res) => {
